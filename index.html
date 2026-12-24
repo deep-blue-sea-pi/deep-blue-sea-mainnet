@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>DEEP BLUE SEA — Story Relay (9:16 Free Version)</title>
+  <title>DEEP BLUE SEA — Original Series How It Works (9:16)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -20,7 +20,7 @@
     .canvas-wrap {
       height: 82vh;
       aspect-ratio: 9 / 16;
-      border: 1px solid rgba(94, 234, 212, 0.3);
+      border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 14px;
       overflow: hidden;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
@@ -39,8 +39,8 @@
     }
     button {
       background: #0c2340;
-      color: #5eead4;
-      border: 1px solid rgba(94, 234, 212, 0.45);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.5);
       padding: 10px 18px;
       border-radius: 8px;
       font-size: 14px;
@@ -67,54 +67,49 @@
     <button id="restartBtn">↺ Restart</button>
     <button id="recordBtn">● Record & Download WebM</button>
   </div>
-  <div class="status" id="status">00.0s / 30.0s — 1080×1920 (9:16)</div>
+  <div class="status" id="status">00.0s / 24.0s — 1080×1920 (9:16)</div>
 
 <script>
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
 const W = 1080, H = 1920;
 
-// 전체 길이: 30초 (Scene 1~4 구성, 캡컷에서 속도/길이 자유 조절 가능)
-const DURATION = 30.0;
+const DURATION = 24.0;
 let elapsed = 0;
 let playing = true;
 let lastTime = performance.now();
 
-// 기포 생성
-const bubbles = Array.from({ length: 42 }, () => ({
+const bubbles = Array.from({ length: 40 }, () => ({
   x: Math.random() * W,
   y: Math.random() * H,
-  r: 3 + Math.random() * 14,
-  speed: 35 + Math.random() * 75,
-  alpha: 0.08 + Math.random() * 0.22,
-  drift: (Math.random() - 0.5) * 18
-}));
-
-// 챕터 2 후보 10개 (투표수 고정 시드, 4번이 최다 득표 우승)
-const candidates = Array.from({ length: 10 }, (_, i) => ({
-  num: i + 1,
-  votes: [18, 24, 15, 67, 31, 19, 42, 27, 14, 29][i]
+  r: 3 + Math.random() * 13,
+  speed: 32 + Math.random() * 72,
+  alpha: 0.08 + Math.random() * 0.2,
+  drift: (Math.random() - 0.5) * 16
 }));
 
 function easeOutCubic(t) { return 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3); }
 function clamp01(t) { return Math.min(Math.max(t, 0), 1); }
 
+function drawRoundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
 function drawBackground(dt) {
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, '#041c38');
-  grad.addColorStop(0.55, '#021024');
+  grad.addColorStop(0, '#051f3d');
+  grad.addColorStop(0.55, '#031227');
   grad.addColorStop(1, '#010712');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // 상단 심해 빛줄기
-  const glow = ctx.createRadialGradient(W * 0.5, 0, 40, W * 0.5, 220, 920);
-  glow.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
-  glow.addColorStop(1, 'rgba(2, 16, 36, 0)');
+  const glow = ctx.createRadialGradient(W * 0.5, 0, 40, W * 0.5, 220, 940);
+  glow.addColorStop(0, 'rgba(56, 189, 248, 0.2)');
+  glow.addColorStop(1, 'rgba(3, 18, 39, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  // 기포
   for (const b of bubbles) {
     if (playing) {
       b.y -= b.speed * dt;
@@ -136,30 +131,24 @@ function drawTopRightLogo(alpha = 1) {
   ctx.font = '700 32px -apple-system, sans-serif';
   ctx.textAlign = 'right';
   ctx.fillText('DEEP BLUE SEA', W - 56, 92);
-  ctx.fillStyle = '#5eead4';
+  ctx.fillStyle = '#7dd3fc';
   ctx.font = '600 20px -apple-system, sans-serif';
-  ctx.fillText('WEB3 STORYTELLING', W - 56, 122);
+  ctx.fillText('ORIGINAL SERIES', W - 56, 122);
   ctx.restore();
 }
 
-function drawRoundRect(x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-}
-
-// Scene 1: 0s ~ 5s — 타이틀
+// Scene 1: 0s ~ 4.5s — 인트로
 function renderScene1(t) {
-  const aIn = easeOutCubic(t / 1.0);
-  const aOut = 1 - clamp01((t - 4.2) / 0.8);
+  const aIn = easeOutCubic(t / 0.9);
+  const aOut = 1 - clamp01((t - 3.7) / 0.8);
   const alpha = aIn * aOut;
 
   ctx.save();
   ctx.globalAlpha = alpha;
 
-  // 원형 그라데이션 로고 테두리
   const g = ctx.createLinearGradient(W/2 - 170, 560, W/2 + 170, 900);
   g.addColorStop(0, '#38bdf8');
-  g.addColorStop(1, '#2dd4bf');
+  g.addColorStop(1, '#818cf8');
   ctx.beginPath();
   ctx.arc(W/2, 720, 175, 0, Math.PI * 2);
   ctx.strokeStyle = g;
@@ -168,170 +157,154 @@ function renderScene1(t) {
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#f8fafc';
-  ctx.font = '800 76px -apple-system, sans-serif';
-  ctx.fillText('DEEP BLUE SEA', W/2, 1020);
+  ctx.font = '800 72px -apple-system, sans-serif';
+  ctx.fillText('ORIGINAL SERIES', W/2, 1015);
 
-  ctx.fillStyle = '#5eead4';
+  ctx.fillStyle = '#7dd3fc';
   ctx.font = '600 38px -apple-system, sans-serif';
-  ctx.fillText('STORY RELAY · FREE EDITION', W/2, 1095);
+  ctx.fillText('HOW IT WORKS', W/2, 1090);
 
-  ctx.fillStyle = 'rgba(226,232,240,0.85)';
+  ctx.fillStyle = 'rgba(226,232,240,0.86)';
   ctx.font = '400 34px -apple-system, sans-serif';
-  ctx.fillText('No Entry Fee · No Prize Pool', W/2, 1200);
-  ctx.fillText('Pure Collaborative Storytelling', W/2, 1255);
+  ctx.fillText('Creator-Led Serialized Stories', W/2, 1195);
+  ctx.fillText('Free Reading · Blue Archive Ready', W/2, 1250);
   ctx.restore();
 }
 
-// Scene 2: 5s ~ 16s — HOW IT WORKS (무료 10인 릴레이 단계)
+// Scene 2: 4.5s ~ 16.5s — 4단계 가이드
 function renderScene2(t) {
   drawTopRightLogo(1);
-  const aOut = 1 - clamp01((t - 10.2) / 0.8);
+  const aOut = 1 - clamp01((t - 11.2) / 0.8);
 
   ctx.save();
   ctx.globalAlpha = aOut;
 
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#5eead4';
-  ctx.font = '700 42px -apple-system, sans-serif';
-  ctx.fillText('STORY RELAY', 72, 230);
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = '700 40px -apple-system, sans-serif';
+  ctx.fillText('ORIGINAL SERIES', 72, 225);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '800 60px -apple-system, sans-serif';
-  ctx.fillText('HOW IT WORKS', 72, 305);
+  ctx.fillText('HOW IT WORKS', 72, 300);
 
   const steps = [
-    { label: 'STEP 0 · FREE START', desc: 'Open a new story with Chapter 1 (Free)' },
-    { label: 'STEP 1 · WRITING (5 DAYS)', desc: 'Up to 10 writers per chapter · Free entry' },
-    { label: 'STEP 2 · VOTING (3 DAYS)', desc: 'Anyone can read and vote for free' },
-    { label: 'STEP 3 · NEXT CHAPTER', desc: 'Top-voted entry advances as next chapter' },
-    { label: 'STEP 4 · COMPLETION', desc: 'Community builds the full story together' }
+    {
+      step: 'STEP 1 · LAUNCH SERIES',
+      title: 'Create your world, title & synopsis',
+      sub: 'Set genre, cover art, and initial premise'
+    },
+    {
+      step: 'STEP 2 · SERIALIZE EPISODES',
+      title: 'Publish chapters at your own pace',
+      sub: 'Draft, edit, and release sequential episodes'
+    },
+    {
+      step: 'STEP 3 · READER ENGAGEMENT',
+      title: 'Readers follow, read & react',
+      sub: 'Build loyal subscribers across every arc'
+    },
+    {
+      step: 'STEP 4 · ARCHIVE & EXPAND',
+      title: 'Preserve completed runs in Blue Archive',
+      sub: 'Connect lore with Story Relay & community'
+    }
   ];
 
   steps.forEach((s, i) => {
-    const p = easeOutCubic((t - i * 0.9) / 0.7);
+    const p = easeOutCubic((t - i * 1.1) / 0.75);
     if (p <= 0) return;
-    const y = 410 + i * 240;
+    const y = 415 + i * 295;
+
     ctx.save();
     ctx.globalAlpha = aOut * p;
-    ctx.translate(0, (1 - p) * 40);
+    ctx.translate(0, (1 - p) * 42);
 
-    drawRoundRect(72, y, W - 144, 185, 22);
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    drawRoundRect(72, y, W - 144, 235, 24);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
     ctx.fill();
-    ctx.strokeStyle = i === 1 || i === 3 ? '#2dd4bf' : 'rgba(56, 189, 248, 0.35)';
+    ctx.strokeStyle = i % 2 === 0 ? '#38bdf8' : 'rgba(125, 211, 252, 0.45)';
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    ctx.fillStyle = '#5eead4';
+    ctx.fillStyle = '#7dd3fc';
     ctx.font = '800 32px -apple-system, sans-serif';
-    ctx.fillText(s.label, 114, y + 72);
+    ctx.fillText(s.step, 114, y + 68);
 
-    ctx.fillStyle = '#e2e8f0';
-    ctx.font = '500 34px -apple-system, sans-serif';
-    ctx.fillText(s.desc, 114, y + 132);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 38px -apple-system, sans-serif';
+    ctx.fillText(s.title, 114, y + 132);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '400 30px -apple-system, sans-serif';
+    ctx.fillText(s.sub, 114, y + 188);
     ctx.restore();
   });
 
   ctx.restore();
 }
 
-// Scene 3: 16s ~ 30s — CHAPTER 1 -> CHAPTER 2 #1~#10 분기 및 투표/우승
+// Scene 3: 16.5s ~ 24s — 연재 타임라인 & 아카이브 흐름
 function renderScene3(t) {
   drawTopRightLogo(1);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#5eead4';
+  ctx.fillStyle = '#7dd3fc';
   ctx.font = '700 36px -apple-system, sans-serif';
-  ctx.fillText('LIVE RELAY FLOW', W/2, 220);
+  ctx.fillText('SERIALIZATION FLOW', W/2, 225);
 
-  // CHAPTER 1 노드
-  drawRoundRect(W/2 - 220, 270, 440, 100, 20);
-  ctx.fillStyle = '#0c2d48';
-  ctx.fill();
-  ctx.strokeStyle = '#38bdf8';
-  ctx.lineWidth = 4;
-  ctx.stroke();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '800 38px -apple-system, sans-serif';
-  ctx.fillText('CHAPTER 1', W/2, 333);
+  const episodes = [
+    { ep: 'EP. 01', tag: 'Premise & Hook', color: '#38bdf8' },
+    { ep: 'EP. 02', tag: 'Rising Action', color: '#38bdf8' },
+    { ep: 'EP. 03', tag: 'Turning Point', color: '#818cf8' },
+    { ep: 'FINALE', tag: 'Completed Arc', color: '#34d399' }
+  ];
 
-  // "FREE ENTRY · 0/10" 배지
-  drawRoundRect(W/2 - 200, 395, 400, 56, 28);
-  ctx.fillStyle = 'rgba(45, 212, 191, 0.16)';
-  ctx.fill();
-  ctx.strokeStyle = '#2dd4bf';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = '#5eead4';
-  ctx.font = '700 26px -apple-system, sans-serif';
-  ctx.fillText('FREE ENTRY · MAX 10 WRITERS', W/2, 432);
-
-  // 후보 10개 카드 (2열 × 5행)
-  const voteProgress = clamp01((t - 3.5) / 3.5);
-  const winnerReveal = t >= 7.8;
-
-  candidates.forEach((c, idx) => {
-    const col = idx % 2;
-    const row = Math.floor(idx / 2);
-    const appear = easeOutCubic((t - idx * 0.22) / 0.5);
-    if (appear <= 0) return;
-
-    const cardW = 440, cardH = 148;
-    const x = 76 + col * 488;
-    const y = 500 + row * 178;
-    const isWinner = c.num === 4 && winnerReveal;
+  episodes.forEach((e, idx) => {
+    const p = easeOutCubic((t - idx * 0.55) / 0.65);
+    if (p <= 0) return;
+    const y = 340 + idx * 235;
 
     ctx.save();
-    ctx.globalAlpha = appear * (winnerReveal && !isWinner ? 0.42 : 1);
-
-    drawRoundRect(x, y, cardW, cardH, 18);
-    ctx.fillStyle = isWinner ? 'rgba(20, 83, 45, 0.85)' : 'rgba(15, 23, 42, 0.82)';
+    ctx.globalAlpha = p;
+    drawRoundRect(96, y, W - 192, 165, 22);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
     ctx.fill();
-    ctx.strokeStyle = isWinner ? '#4ade80' : 'rgba(148, 163, 184, 0.35)';
-    ctx.lineWidth = isWinner ? 5 : 2;
-    ctx.stroke();
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = isWinner ? '#bbf7d0' : '#f8fafc';
-    ctx.font = '700 30px -apple-system, sans-serif';
-    ctx.fillText(`CH 2  #${c.num}`, x + 30, y + 58);
-
-    ctx.fillStyle = isWinner ? '#4ade80' : '#5eead4';
-    ctx.font = '600 24px -apple-system, sans-serif';
-    ctx.fillText(isWinner ? '🏆 WINNER SELECTED' : 'FREE ENTRY', x + 30, y + 106);
-
-    // 득표수 애니메이션
-    if (voteProgress > 0) {
-      const shownVotes = Math.round(c.votes * easeOutCubic(voteProgress));
-      ctx.textAlign = 'right';
-      ctx.fillStyle = isWinner ? '#ffffff' : '#93c5fd';
-      ctx.font = '800 34px -apple-system, sans-serif';
-      ctx.fillText(`${shownVotes} votes`, x + cardW - 28, y + 66);
-    }
-
-    ctx.restore();
-  });
-
-  // 하단 우승 안내 배너 (7.8초 이후)
-  if (winnerReveal) {
-    const bp = easeOutCubic((t - 7.8) / 0.7);
-    ctx.save();
-    ctx.globalAlpha = bp;
-    drawRoundRect(76, 1445, W - 152, 165, 24);
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-    ctx.fill();
-    ctx.strokeStyle = '#4ade80';
+    ctx.strokeStyle = e.color;
     ctx.lineWidth = 4;
     ctx.stroke();
 
+    ctx.textAlign = 'left';
+    ctx.fillStyle = e.color;
+    ctx.font = '800 44px -apple-system, sans-serif';
+    ctx.fillText(e.ep, 144, y + 98);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = '600 36px -apple-system, sans-serif';
+    ctx.fillText(e.tag, W - 144, y + 96);
+    ctx.restore();
+  });
+
+  const footerP = easeOutCubic((t - 2.6) / 0.7);
+  if (footerP > 0) {
+    ctx.save();
+    ctx.globalAlpha = footerP;
+    drawRoundRect(96, 1340, W - 192, 175, 24);
+    ctx.fillStyle = 'rgba(12, 45, 72, 0.9)';
+    ctx.fill();
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#4ade80';
+    ctx.fillStyle = '#6ee7b7';
     ctx.font = '800 38px -apple-system, sans-serif';
-    ctx.fillText('CH 2 #4 ADVANCES TO CHAPTER 3', W/2, 1518);
+    ctx.fillText('PRESERVED IN BLUE ARCHIVE', W/2, 1418);
 
     ctx.fillStyle = '#e2e8f0';
-    ctx.font = '500 28px -apple-system, sans-serif';
-    ctx.fillText('Top-voted entry continues the story · No prize pool', W/2, 1568);
+    ctx.font = '500 29px -apple-system, sans-serif';
+    ctx.fillText('Own your narrative · Free to explore', W/2, 1474);
     ctx.restore();
   }
 }
@@ -346,9 +319,9 @@ function render(now) {
 
   drawBackground(dt);
 
-  if (elapsed < 5.0) renderScene1(elapsed);
-  else if (elapsed < 16.0) renderScene2(elapsed - 5.0);
-  else renderScene3(elapsed - 16.0);
+  if (elapsed < 4.5) renderScene1(elapsed);
+  else if (elapsed < 16.5) renderScene2(elapsed - 4.5);
+  else renderScene3(elapsed - 16.5);
 
   document.getElementById('status').textContent =
     `${elapsed.toFixed(1).padStart(4, '0')}s / ${DURATION.toFixed(1)}s — 1080×1920 (9:16)`;
@@ -356,11 +329,9 @@ function render(now) {
   requestAnimationFrame(render);
 }
 
-// 버튼 이벤트
 document.getElementById('playBtn').onclick = () => { playing = !playing; };
 document.getElementById('restartBtn').onclick = () => { elapsed = 0; playing = true; };
 
-// WebM 녹화 및 다운로드
 const recordBtn = document.getElementById('recordBtn');
 let mediaRecorder = null;
 let chunks = [];
@@ -379,7 +350,7 @@ recordBtn.onclick = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'deep-blue-sea-story-relay-free-9x16.webm';
+    a.download = 'deep-blue-sea-original-how-it-works-9x16.webm';
     a.click();
     recordBtn.classList.remove('recording');
     recordBtn.textContent = '● Record & Download WebM';
@@ -389,7 +360,7 @@ recordBtn.onclick = () => {
   playing = true;
   mediaRecorder.start();
   recordBtn.classList.add('recording');
-  recordBtn.textContent = '■ Stop Recording (Auto-stops at 30s)';
+  recordBtn.textContent = '■ Stop Recording (Auto-stops at 24s)';
 
   setTimeout(() => {
     if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
